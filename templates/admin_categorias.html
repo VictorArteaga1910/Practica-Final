@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestionar Categorías</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .cat-list { list-style: none; padding: 0; }
+        .cat-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+        .btn-del { color: red; text-decoration: none; font-weight: bold; }
+        .form-inline { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { padding: 8px; flex-grow: 1; border: 1px solid #ddd; border-radius: 4px;}
+        button { padding: 8px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>🏷️ Categorías</h2>
+            <a href="/admin/productos">← Volver a Productos</a>
+        </div>
+
+        <form method="POST" class="form-inline">
+            <input type="text" name="name" placeholder="Nueva categoría (ej: Deportes)" required>
+            <button type="submit">Agregar</button>
+        </form>
+
+        <ul class="cat-list">
+            {% for cat in categorias %}
+            <li class="cat-item">
+                <span>{{ cat.name }}</span>
+                <a href="/admin/categoria/eliminar/{{ cat.id }}" class="btn-del" onclick="return confirm('¿Eliminar?')">X</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Perfil</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .profile-container { max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .avatar-section { text-align: center; margin-bottom: 20px; }
+        .avatar { width: 100px; height: 100px; background: #007bff; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-save { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn-orders { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #007bff; border: 1px solid #007bff; padding: 10px; border-radius: 5px;}
+    </style>
+</head>
+<body>
+    
+    <div style="padding: 20px;">
+        <a href="/" style="text-decoration: none;">← Volver a la Tienda</a>
+    </div>
+
+    <div class="profile-container">
+        <div class="avatar-section">
+            <div class="avatar">{{ user.name[0] | upper }}</div>
+            <h2>{{ user.name }}</h2>
+            <p>{{ user.email }}</p>
+        </div>
+
+        <form method="POST">
+            <h3>📝 Mis Datos de Envío</h3>
+            
+            <div class="form-group">
+                <label>Nombre Completo:</label>
+                <input type="text" name="name" value="{{ user.name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección de Entrega:</label>
+                <input type="text" name="address" placeholder="Calle, Número, Colonia, Ciudad" value="{{ user.address if user.address else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono:</label>
+                <input type="text" name="phone" placeholder="Para contactarte" value="{{ user.phone if user.phone else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Cambiar Contraseña (Opcional):</label>
+                <input type="password" name="password" placeholder="Dejar en blanco para no cambiar">
+            </div>
+
+            <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+        </form>
+
+        <a href="/mis-compras" class="btn-orders">📦 Ver Mis Pedidos</a>
+    </div>
+
+</body>
+</html>

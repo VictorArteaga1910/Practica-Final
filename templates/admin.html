@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        .admin-container { max-width: 1000px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        h1, h2 { color: #333; }
+        header h1 { color: white !important; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .back-link { text-decoration: none; padding: 8px 15px; background: #007bff; color: white; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #004d40; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        .badge { padding: 5px 10px; border-radius: 15px; background: #e0f2f1; color: #00695c; font-size: 0.85rem; font-weight: bold;}
+        .btn-detail { background: #17a2b8; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header>
+            <h1>👮‍♂️ Panel de Control</h1>
+            <div style="display: flex; gap: 10px;">
+                <a href="/admin/productos" class="back-link" style="background: #e67e22;">📦 Gestionar Productos</a>
+                <a href="/" class="back-link">🏠 Tienda</a>
+                <a href="/logout" class="back-link" style="background: crimson;">Salir</a>
+            </div>
+        </header>
+
+        <h2>📦 Ventas Recientes</h2>
+        
+        {% if orders %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Método</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>
+                        {% if order.user %}
+                            <b>{{ order.user.name }}</b><br>
+                            <small>{{ order.user.email }}</small>
+                        {% else %}
+                            <b style="color:red;">Usuario Eliminado</b>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        {% if order.payment_method == 'Efectivo' %}
+                            <span title="Efectivo">💵 Efec.</span>
+                        {% else %}
+                            <span title="PayPal / Tarjeta">💳 Card</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ order.date_created.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><span class="badge">${{ "%.2f"|format(order.total_amount) }}</span></td>
+                    
+                    <td style="font-weight: bold; font-size: 0.9em; 
+                        color: {% if order.status == 'Cancelado' %}red{% elif order.status == 'Entregado' %}green{% else %}#555{% endif %};">
+                        {{ order.status }}
+                    </td>
+
+                    <td>
+                        <a href="/orden/{{ order.id }}" class="btn-detail">👁️ Gestionar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No hay ventas todavía.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

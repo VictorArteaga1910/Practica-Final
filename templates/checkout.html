@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Finalizar Compra</title>
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=MXN"></script> 
+    
+    <style>
+        .hidden { display: none; }
+        .payment-option {
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .payment-option:hover { background: #f0f0f0; }
+        
+        .btn-confirm {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-confirm:hover { background: #218838; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💳 Checkout</h1>
+        <a href="/" class="back-link">🏠 Seguir comprando</a>
+    </header>
+
+    <div id="checkout-container">
+        <h2>Resumen de tu Pedido</h2>
+        
+        <div id="cart-items"></div>
+
+        <div id="checkout-summary">
+            <h3>Total a Pagar: $<span id="checkout-total">0.00</span></h3>
+        </div>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+        <h3>Elige tu método de pago:</h3>
+        
+        <label class="payment-option" style="display:block;">
+            <input type="radio" name="paymentMethod" value="paypal" checked onchange="togglePayment('paypal')">
+            💳 Pagar ahora con <b>PayPal</b>
+        </label>
+
+        <label class="payment-option" style="display:block;">
+            <input type="radio" name="paymentMethod" value="cash" onchange="togglePayment('cash')">
+            💵 Pago contra Entrega (Efectivo)
+        </label>
+
+        <br>
+
+        <div id="paypal-section">
+            <div id="paypal-button-container"></div>
+        </div>
+
+        <div id="cash-section" class="hidden" style="text-align: center;">
+            <p style="color: #555; margin-bottom: 15px;">
+                🚚 El repartidor cobrará el total en efectivo al entregarte el pedido.
+            </p>
+            <button class="btn-confirm" onclick="processCashOrder()">Confirmar Pedido</button>
+        </div>
+
+    </div>
+
+    <div id="confirmation" class="hidden">
+        <div style="background: #e8f5e9; padding: 40px; border-radius: 10px; margin: 20px auto; max-width: 500px; text-align: center;">
+            <h1 style="font-size: 3rem;">🎉</h1>
+            <h2>¡Gracias por tu compra!</h2>
+            <p>Tu pedido ha sido procesado exitosamente.</p>
+            <a href="/mis-compras" style="background: #004d40; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 15px;">Ver mis pedidos</a>
+        </div>
+    </div>
+
+    <script src="/static/checkout.js"></script>
+
+</body>
+</html>

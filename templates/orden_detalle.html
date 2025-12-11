@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Orden #{{ order.id }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { font-family: sans-serif; background: #f4f6f8; padding: 20px; }
+        .detail-container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        
+        h2, h3 { color: #333; margin-top: 0; }
+        .status-badge { padding: 5px 12px; border-radius: 15px; font-weight: bold; background: #e8f5e9; color: #2e7d32; }
+        
+        .item-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .item-img { width: 70px; height: 70px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; margin-right: 15px; }
+        .item-info { flex-grow: 1; }
+        .item-price { font-weight: bold; color: #555; }
+
+        .info-group { margin-bottom: 20px; }
+        .info-label { display: block; font-size: 0.85rem; color: #777; font-weight: bold; text-transform: uppercase; }
+        .info-value { font-size: 1rem; color: #333; }
+        
+        @media (max-width: 768px) { .detail-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="detail-container">
+        <div class="header">
+            <div>
+                <a href="javascript:history.back()" style="text-decoration:none; color:#666;">← Volver</a>
+                <h1>Orden #{{ order.id }}</h1>
+                <span style="color:#777;">{{ order.date_created.strftime('%d de %B, %Y - %H:%M') }}</span>
+            </div>
+            <span class="status-badge">{{ order.status }}</span>
+        </div>
+
+        <div class="left-col">
+            <div class="card">
+                <h3>📦 Productos Comprados</h3>
+                {% for item in order.items %}
+                <div class="item-row">
+                    <img src="{{ item.image or 'https://via.placeholder.com/150' }}" class="item-img" alt="Foto">
+                    <div class="item-info">
+                        <strong>{{ item.product_name }}</strong><br>
+                        <small>Cantidad: {{ item.quantity }}</small>
+                    </div>
+                    <div class="item-price">${{ "%.2f"|format(item.price) }}</div>
+                </div>
+                {% endfor %}
+                
+                <div style="text-align: right; margin-top: 15px; font-size: 1.2rem;">
+                    Total: <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+
+            {% if order.notes %}
+            <div class="card" style="background: #fff8e1;">
+                <h3>📝 Mensaje del Cliente</h3>
+                <p style="font-style: italic;">"{{ order.notes }}"</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="right-col">
+            <div class="card">
+                <h3>👤 Datos del Cliente</h3>
+                
+                <div class="info-group">
+                    <span class="info-label">Nombre</span>
+                    <div class="info-value">{{ order.user.name }}</div>
+                </div>
+                
+                <div class="info-group">
+                    <span class="info-label">Email</span>
+                    <div class="info-value"><a href="mailto:{{ order.user.email }}">{{ order.user.email }}</a></div>
+                </div>
+
+                <div class="info-group">
+                    <span class="info-label">Método de Pago</span>
+                    <div class="info-value">
+                        {% if order.payment_method == 'Efectivo' %}
+                            💵 Efectivo (Pago contra entrega)
+                        {% else %}
+                            💳 PayPal / Tarjeta (Pagado)
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+
+                <h3>🚚 Dirección de Envío</h3>
+                <div class="info-group">
+                    {% if order.shipping_address %}
+                        <div class="info-value">{{ order.shipping_address }}</div>
+                    {% else %}
+                        <div class="info-value" style="color:red;">No especificada</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if session.get('is_admin') %}
+            <div class="card" style="text-align:center; border: 2px solid #007bff;">
+                <h3 style="margin-top:0;">⚙️ Administrar Estado</h3>
+                
+                <form action="/admin/orden/cambiar_estado/{{ order.id }}" method="POST">
+                    <label style="display:block; text-align:left; font-size:0.9rem; margin-bottom:5px;">Cambiar estado a:</label>
+                    
+                    <select name="nuevo_estado" style="width:100%; padding:10px; margin-bottom:15px; border-radius:5px; border:1px solid #ccc;">
+                        
+                        {% if order.payment_method == 'Efectivo' %}
+                            <option value="Pago Pendiente" {% if order.status == 'Pago Pendiente' %}selected{% endif %}>⏳ Pago Pendiente</option>
+                            <option value="Pagado" {% if order.status == 'Pagado' %}selected{% endif %}>✅ Pagado (Ya recibí el dinero)</option>
+                            <option value="Enviado" {% if order.status == 'Enviado' %}selected{% endif %}>🚚 Enviado</option>
+                            <option value="Entregado" {% if order.status == 'Entregado' %}selected{% endif %}>🏠 Entregado</option>
+                            <option value="Cancelado" {% if order.status == 'Cancelado' %}selected{% endif %}>❌ Cancelado</option>
+                        
+                        {% else %}
+                            <option value="Pagado" disabled style="background:#ddd;">✅ Pagado (Automático)</option>
+                            <option value="Enviado" {% if order.status == 'Enviado' %}selected{% endif %}>🚚 Enviado</option>
+                            <option value="Entregado" {% if order.status == 'Entregado' %}selected{% endif %}>🏠 Entregado</option>
+                            <option value="Cancelado" {% if order.status == 'Cancelado' %}selected{% endif %}>❌ Cancelar Orden</option>
+                        {% endif %}
+
+                    </select>
+
+                    <button type="submit" style="width:100%; padding:12px; background:#007bff; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">
+                        💾 Actualizar Estado
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

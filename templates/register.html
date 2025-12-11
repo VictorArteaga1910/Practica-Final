@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - LocalShop</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Estilos específicos para el formulario */
+        .auth-container { max-width: 400px; margin: 50px auto; padding: 2rem; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-submit { width: 100%; background: #004d40; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+        .btn-submit:hover { background: #00695c; }
+        .flash-msg { background: #ffebee; color: #c62828; padding: 10px; margin-bottom: 10px; border-radius: 5px; text-align: center; }
+        .success-msg { background: #e8f5e9; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛍️ LocalShop</h1>
+        <a href="/" class="back-link">🏠 Ir al Inicio</a>
+    </header>
+
+    <div class="auth-container">
+        <h2 style="text-align: center;">Crear Cuenta</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg {% if category == 'success' %}success-msg{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/register">
+            <input type="text" name="name" placeholder="Tu Nombre Completo" required>
+            <input type="email" name="email" placeholder="Correo electrónico" required>
+            <input type="password" name="password" placeholder="Contraseña" required>
+            <button type="submit" class="btn-submit">Registrarse</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 15px;">
+            ¿Ya tienes cuenta? <a href="/login" style="color: #004d40; font-weight: bold;">Inicia Sesión aquí</a>
+        </p>
+    </div>
+</body>
+</html>
